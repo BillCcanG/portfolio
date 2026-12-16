@@ -1,0 +1,131 @@
+// Original English dialogue and optional Chinese subtitles. Stored with the offline player.
+const dialogue = {
+  crown: [
+    [.62,2.30,'国王死于中毒。','The king died of poison.'],
+    [2.50,4.11,'卫兵，拿下王后。','Guards, take the queen.'],
+    [4.69,5.40,'有意思。','Funny.'],
+    [6.29,8.04,'医师在你的披风里找到了这个。','The healer found this in your cloak.'],
+    [8.09,9.40,'烧了它！一派胡言！','Burn that lie!'],
+    [9.57,11.33,'拔剑！现在就杀了她！','Draw steel and end her now!'],
+    [13.64,14.93,'队长，走近些。','Step closer, Captain.'],
+    [14.96,16.69,'告诉他，谁给你的人发饷。','And tell him who paid your men.'],
+    [17.65,18.88,'恕我失礼，大人。','Forgive me, my lord.'],
+    [19.19,20.51,'我效忠于王后。','I serve the queen.'],
+    [22.18,23.97,'向你的新王下跪，','Kneel to your new king,'],
+    [24.40,25.93,'要么把脑袋留在这儿。','or drop your head here.']
+  ],
+  seat: [
+    [.47,2.30,'明天也得给你的书包留个座吗？','Does your backpack need a seat tomorrow too?'],
+    [2.90,4.41,'莉芙，我正要把它挪开。','Liv, I was gonna move it.'],
+    [4.61,6.19,'是挪了。挪到我座位上了。','You did. Onto my chair.'],
+    [7.71,9.45,'泰勒又在学接吻的声音。','Tyler made that kissing noise again.'],
+    [10.23,11.97,'化学课上你不在，他也这样。',"He does it in chem when you're not even there."],
+    [12.30,13.23,'你也笑了。','You laughed too.'],
+    [14.77,15.98,'我是冲你笑的。','I smiled at you.'],
+    [16.60,17.98,'对啊，我说的就是这个。',"Yeah. That's what I mean."],
+    [18.17,20.07,'本，我两只手都端着餐盘。','Ben, I had a tray in both hands.'],
+    [20.30,21.89,'我以为你会往旁边挪挪。','I thought you were gonna scoot over.'],
+    [27.74,29.08,'明天也能这样吗？','Can you do that tomorrow?'],
+    [29.21,29.97,'嗯。','Yeah.']
+  ]
+};
+let language='zh';
+function attachDialogue(video,id,select) {
+  const rows=dialogue[id];
+  const stamp=t=>'00:00:'+t.toFixed(3).padStart(6,'0');
+  const render=()=>{
+    const old=video.querySelector('track');
+    if(old){
+      old.track.mode='disabled';
+      old.remove();
+      URL.revokeObjectURL(old.src);
+    }
+    if (!rows || language==='off') return;
+    const index=language==='zh'?2:3;
+    const content=rows.map(row=>stamp(row[0])+' --> '+stamp(row[1])+'\n'+row[index]).join('\n\n');
+    const track=document.createElement('track');
+    track.kind='subtitles';
+    track.srclang=language;
+    track.label=language==='zh'?'中文':'English';
+    track.default=true;
+    track.src=URL.createObjectURL(new Blob(['WEBVTT\n\n'+content+'\n'],{type:'text/vtt'}));
+    video.appendChild(track);
+    track.track.mode='showing';
+  };
+  select.hidden=!rows;
+  select.value=language;
+  select.onchange=rows?()=>{
+    language=select.value;
+    render();
+    for (const other of document.querySelectorAll('select.cc')) {
+      if(!other.hidden && other.value!==language){
+        other.value=language;
+        other.onchange();
+      }
+    }
+  }:null;
+  render();
+}
+
+const playFullFilm = (() => {
+  const dialog = document.getElementById('viewer');
+  const video = document.getElementById('original');
+  const label = document.getElementById('now');
+  const quality = document.getElementById('quality');
+  const cc = dialog.querySelector('.cc');
+  if (navigator.connection?.saveData) quality.value = 'lite';
+  let file, title, pendingTime;
+  function release() {
+    video.onloadedmetadata = video.onplaying = video.onerror = null;
+    video.pause();
+    attachDialogue(video,null,cc);
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    video.load();
+    dialog.removeAttribute('aria-busy');
+  }
+  function load(at, play) {
+    const url = quality.value + '/' + file;
+    pendingTime = at;
+    label.textContent = title;
+    dialog.setAttribute('aria-busy','true');
+    video.onloadedmetadata = () => {
+      if (pendingTime > 0) video.currentTime = Math.min(pendingTime, video.duration);
+      pendingTime = 0;
+      dialog.removeAttribute('aria-busy');
+    };
+    video.onplaying = () => { label.textContent = title; };
+    video.onerror = () => {
+      if (!dialog.open) return;
+      if (quality.value === 'films') {
+        quality.value = 'lite';
+        load(video.currentTime || pendingTime,play);
+      } else {
+        dialog.removeAttribute('aria-busy');
+        label.textContent = '加载失败，请切换画质重试';
+      }
+    };
+    video.src = url;
+    if (play) video.play().catch(error => {
+      if (!dialog.open || error.name === 'AbortError' || video.getAttribute('src') !== url) return;
+      dialog.removeAttribute('aria-busy');
+      if (error.name === 'NotAllowedError') label.textContent = title + '　·　请点播放';
+    });
+    else video.load();
+  }
+  quality.onchange = () => load(video.currentTime || pendingTime, !video.paused);
+  document.getElementById('close').onclick = () => dialog.close();
+  dialog.onclose = () => { if (!dialog.open) release(); };
+  return path => {
+    title = label.textContent;
+    file = path.split('/').pop();
+    const film = path.replace('/tide-long.mp4','/tide.mp4');
+    for (const track of dialog.querySelectorAll('.track')) {
+      track.hidden = film !== 'films/' + track.dataset.film + '.mp4';
+    }
+    video.poster = film.endsWith('/v25.mp4') ? 'frames/key-2.jpg' : film.replace('.mp4','.jpg');
+    attachDialogue(video,file.split('.')[0],cc);
+    dialog.showModal();
+    load(0,true);
+  };
+})();

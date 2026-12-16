@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="王子畅的 AI 影像作品集。放映《防波堤》等八部短片，含海外英语短剧、镜头手记、制片流程和三维动作设计。">
+<title>王子畅 — 影像作品集</title>
+<link rel="icon" href="films/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="home.css">
+<script defer src="portfolio.js"></script>
+<script defer src="home.js"></script>
+<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="edition.css">
+
+</head>
+<body class="screen">
+<header>
+  <a class="brand" href="index.html"><img src="films/mark.svg" alt="">王子畅</a>
+<span class="site-name">影像作品集</span>
+  <nav aria-label="主要导航">
+    <a aria-current="page" href="index.html">作品放映</a><a class="international" href="#crown">海外短剧</a>
+    <a href="notes.html">镜头手记</a>
+    <a href="studio.html">制片流程</a>
+    <a href="motion/index.html">动作设计</a>
+  </nav>
+</header>
+<main>
+  <div class="scene" aria-hidden="true"><img class="still tide" src="films/tide.jpg" alt="" fetchpriority="high"></div>
+  <button id="poster" aria-label="播放防波堤" tabindex="-1"></button>
+  <div class="credits">
+    <div class="bill" aria-live="polite" aria-atomic="true">
+      <div class="caption"><b class="live-dot" aria-hidden="true"></b><span id="genre">机甲动作</span><span class="divider"></span><time id="length">01:05</time><span id="language" hidden>英语原声</span></div>
+      <h1 id="name">防波堤</h1>
+      <p id="logline">暴雨里，第二头巨兽正往码头来。</p>
+    </div>
+    <div class="actions">
+      <button class="watch" id="watch"><span class="circle"><i></i></span><span id="playtext">播放动作版</span></button>
+      <button id="longcut">完整版 <time>01:31</time></button>
+      <a id="partner" href="#seat" hidden>另一部短剧</a>
+      <a id="detail" href="notes.html#tide">声画剪辑</a>
+    </div>
+  </div>
+  <section class="selections" aria-label="作品选映">
+    <div class="switcher">
+      <div class="railName"><span>作品选映</span><time><b id="pos">01</b> / 08</time></div>
+      <button id="prev" aria-label="上一部"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+      <button id="next" aria-label="下一部"><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  <div class="reel" role="group" aria-label="切换影片">
+    <button aria-label="防波堤" aria-pressed="true" data-id="tide" data-kind="机甲动作" data-time="01:05" data-label="声画剪辑" data-href="notes.html#tide"><img src="films/tide.jpg" alt=""></button>
+    <button aria-label="天上那座城" aria-pressed="false" data-id="v26" data-kind="科幻短剧" data-time="01:18" data-label="视线剪辑" data-href="notes.html#v26"><img src="films/v26.jpg" alt=""></button>
+    <button aria-label="I Serve the Queen" aria-pressed="false" data-id="crown" data-kind="宫廷短剧" data-time="00:30" data-label="权力反转" data-href="notes.html#crown"><img src="films/crown.jpg" alt=""></button>
+    <button aria-label="Save Me a Seat" aria-pressed="false" data-id="seat" data-kind="校园短剧" data-time="00:30" data-label="对白节奏" data-href="notes.html#seat"><img src="films/seat.jpg" alt=""></button>
+    <button aria-label="别回头" aria-pressed="false" data-id="front" data-kind="一镜到底" data-time="00:28" data-label="制片流程" data-href="studio.html"><img src="films/front.jpg" alt=""></button>
+    <button aria-label="三回合" aria-pressed="false" data-id="round" data-kind="动作预告" data-time="00:27" data-label="动作节奏" data-href="notes.html#round"><img src="films/round.jpg" alt=""></button>
+    <button aria-label="那把钥匙" aria-pressed="false" data-id="v25" data-kind="竖屏短剧" data-time="01:10" data-label="人物反应" data-href="notes.html#v25"><img src="frames/key-2.jpg" alt=""></button>
+    <button aria-label="等火车过去" aria-pressed="false" data-id="v17" data-kind="青春短片" data-time="00:30" data-label="人物反应" data-href="notes.html#v17"><img src="frames/crossing.jpg" alt=""></button>
+  </div>
+  </section>
+</main>
+<dialog id="viewer" aria-label="影片播放器">
+  <div class="bar"><span id="now"></span><span class="track" data-film="tide" hidden>《潮线》 · 本片原创配乐</span><span class="track" data-film="round" hidden><a href="https://www.scottbuckley.com.au/library/pursuit/" target="_blank" rel="noopener">Pursuit · Scott Buckley</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 节选混音</span><select class="cc" aria-label="字幕语言" hidden><option value="zh">中文字幕</option><option value="en">English</option><option value="off">关闭字幕</option></select><select id="quality" aria-label="播放画质"><option value="films">高清</option><option value="lite">流畅</option></select><button aria-label="关闭播放器" id="close"><svg viewBox="0 0 28 28"><path d="M4 4l20 20M4 24L24 4"/></svg></button></div>
+  <video id="original" playsinline controls preload="none"></video>
+</dialog>
+</body>
+</html>

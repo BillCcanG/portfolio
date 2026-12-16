@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>王子畅 — 映场 · AI 制片流程</title>
+<link rel="icon" href="films/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="studio.css">
+<script defer src="studio/sources.js"></script><script defer src="studio.js"></script>
+<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="edition.css">
+
+</head>
+<body>
+<header id="top"><a class="brand" href="index.html"><img src="films/mark.svg" alt="">王子畅</a>
+<span class="site-name">影像作品集</span>
+<nav aria-label="主要导航"><a href="index.html">作品放映</a><a class="international" href="index.html#crown">海外短剧</a><a href="notes.html">镜头手记</a><a aria-current="page" href="studio.html">制片流程</a><a href="motion/index.html">动作设计</a></nav></header>
+<main>
+<section class="theatre">
+<div class="intro"><h1>别回头</h1><div class="signature">一镜到底<span>AI 制片工作流</span></div>
+<div class="subnav"><a href="#cut">两种结尾</a><a href="#desk">原稿对照</a></div>
+</div>
+<div class="hero">
+<div class="watching">
+<button class="window" aria-label="播放跟拍定剪" id="toggle"><video playsinline preload="metadata" id="film" poster="films/front.jpg"></video><span class="circle"><i></i></span></button>
+<div class="rail">
+<button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path class="triangle" d="M6 3L21 12 6 21Z"/><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<time id="studioNow">00:00.00</time><input type="range" id="seek" min="0" max="28.25" step="0.001" value="0" aria-label="跟拍版播放位置"><time id="length">00:28.25</time>
+<button id="audio" aria-label="静音" title="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="wave" d="M15 9a4.5 4.5 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+<button id="full" aria-label="放大播放" title="放大播放"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+<div id="beats" aria-label="定位影片"></div>
+</div>
+<div class="folio">
+<div class="cap">纯文生视频　/　一镜到底</div><h2>别回头</h2>
+<div class="switch" aria-label="切换跟拍版本"><button id="final" aria-pressed="true">哨声定剪</button><button id="raw" aria-pressed="false">生成原片</button></div>
+<div class="copy"><div id="tag" class="eyebrow"></div><blockquote id="excerpt"></blockquote><p id="decision"></p></div>
+<div class="links"><a id="read" class="lineLink" href="#desk">读原稿节选 <span>↘</span></a><button id="angles" class="lineLink">看开场 6 秒 <span>↗</span></button></div>
+</div></div>
+</section>
+<section id="cut" class="leaf dual">
+<div class="words"><div class="eyebrow">剪辑选择</div><h2>哨声之后，<br>切黑。</h2>
+<p>原片最后五秒拉到高空。战壕终于看全了，刚才那张脸也跟丢了。</p>
+<p>定剪把画面停在他抬手的瞬间。取另一条迎拍素材里的哨声，接在最后一句话后面。第 27.25 秒切黑，留一秒听余音。</p>
+<a class="lineLink" href="notes.html#reverse">看正面迎拍版 <span>↗</span></a></div>
+<div class="ending">
+<div class="switch"><button data-cut="rise" aria-pressed="true">A　原片拉升</button><button data-cut="whistle" aria-pressed="false">B　哨声定剪</button><button id="pair">连看 A / B　▷</button></div>
+<div class="cutPlayer">
+<video id="endvideo" preload="metadata" playsinline poster="studio/beat-3.jpg"></video>
+<button id="startCut" class="window" aria-label="播放结尾对比选段"><span class="circle"><i></i></span></button>
+</div>
+<div class="cutlegend"><span id="endmark">A　原片 · 24.00–30.04 秒</span><span>24 fps　/　原速</span></div>
+<svg id="waves" viewBox="0 0 720 62" preserveAspectRatio="none" role="img" aria-label="选段音轨波形与播放位置"><rect id="black" x="387" width="120" height="62"/><path id="waveform"/><path id="playhead" d="M0 0V62"/></svg>
+<div id="event" class="cutlegend"><span>怀表</span><span id="cue">拉升至全景</span></div>
+</div>
+</section>
+<section id="desk" class="leaf" aria-labelledby="deskTitle">
+<div class="compare">
+<div class="left">
+<div class="eyebrow">《别回头》　/　0–6 秒</div>
+<h2 id="deskTitle">从照片到祈祷</h2>
+<div class="watching short">
+<button class="window" id="deskToggle" aria-label="播放开场六秒"><video playsinline preload="metadata" id="timed" poster="studio/key4.jpg"></video><span class="circle"><i></i></span></button>
+</div>
+<div class="tools"><button id="methods" class="lineLink" aria-haspopup="dialog" aria-controls="paper">开场分镜单</button><button id="showCapture" class="lineLink" aria-haspopup="dialog" aria-controls="light">手工导入实录 · 10 秒</button></div>
+</div>
+<div class="reading">
+<div class="guide"><span>主提示词节选</span>点原句看对应画面</div>
+<div id="passage"><strong id="passageTitle"></strong><div id="lines"></div></div>
+</div>
+</div>
+</section>
+</main>
+<footer><a href="index.html">回到放映</a><a href="motion/index.html">动作设计</a><a href="#top">回到顶部</a></footer>
+<dialog id="paper" aria-label="开场分镜单"><div class="bar"><span id="paperLabel">《别回头》　/　开场分镜单</span><button data-close aria-label="关闭分镜单">×</button></div><div id="scroll"><article id="reader"></article></div></dialog>
+<dialog id="light" aria-label="放大观看"><div class="bar"><span id="lightLabel"></span><button data-close aria-label="关闭大图或视频">×</button></div><div id="stage"></div></dialog>
+<p id="notice" role="alert" hidden></p>
+</body></html>
