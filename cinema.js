@@ -127,20 +127,24 @@ if(document.body.className==='notes'){
   };
   const video=$('sample'),range=$('scrub'),canvas=$('canvas'),sound=$('sound');
   let start,end,marks,id,frame,active,segment;
+  function lastMatch(items,test){
+    for(let i=items.length-1;i>=0;i--)if(test(items[i]))return i;
+    return -1;
+  }
   function update(localTime){
     if(!marks||id==='yard')return;
     const t=Math.max(start,Math.min(end,localTime));
     range.value=t;
     range.style.setProperty('--pct',((t-start)/(end-start))*100+'%');
     $('tc').textContent=clock(t+offset);
-    const i=marks.findLastIndex(m=>t>=m[0]-.003);
+    const i=lastMatch(marks,m=>t>=m[0]-.003);
     if(stopAt===null && active!==i){
       active=i;
       Array.from($('stops').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)));
       $('annotation').textContent=marks[i][3];
     }
     if(id==='round'){
-      const n=cuts.findLastIndex(x=>x<=t*24+.003);
+      const n=lastMatch(cuts,x=>x<=t*24+.003);
       if(segment!==n){
         if(segment>=0)$('cuts').children[segment].className='';
         segment=n;
@@ -151,8 +155,21 @@ if(document.body.className==='notes'){
     }
   }
   let offset=0;
+  let playRequested=false;
   function loadClip(path){
+    playRequested=false;
     video.preload='metadata';
+    // Only full-length clips have a lower-bitrate copy with the same timeline.
+    video.onerror=path.startsWith('films/')?()=>{
+      if(!video.error||id==='yard')return;
+      const at=video.currentTime||Number(range.value);
+      const rate=video.playbackRate,resume=playRequested||!video.paused;
+      video.onerror=null;
+      video.src=path.replace('films/','lite/');
+      video.currentTime=at;
+      video.playbackRate=rate;
+      if(resume)play();
+    }:null;
     video.src=path;
     canvas.classList.remove('waiting');
   }
@@ -160,7 +177,13 @@ if(document.body.className==='notes'){
     if(video.hasAttribute('src'))action();
   }
   function play(){
-    video.play().catch(e=>{if(e.name!=='AbortError')resetPlay()});
+    playRequested=true;
+    const src=video.src;
+    video.play().catch(e=>{
+      if(src!==video.src||e.name==='AbortError')return;
+      if(e.name==='NotAllowedError')playRequested=false;
+      resetPlay();
+    });
   }
   function seek(time){
     stopAt=null;video.pause();update(time);
@@ -208,7 +231,10 @@ if(document.body.className==='notes'){
     cancelAnimationFrame(frame);
     tick();
   };
-  video.onpause=resetPlay;
+  video.onpause=()=>{
+    if(video.paused&&!video.error)playRequested=false;
+    resetPlay();
+  };
   video.onseeked=()=>update(video.currentTime);
   video.ontimeupdate=()=>{
     if(!marks||!video.hasAttribute('src')||id==='yard')return;
@@ -241,7 +267,7 @@ if(document.body.className==='notes'){
     const [a,b,caption,title,intent,points]=floatClips[floatId];
     chapters.v26={label:'天上那座城　/　四段节选　·　全片 01:18',title,intent,span:[0,b-a],
       marks:points.map((point,j)=>[...point,'frames/p'+floatId+j+'.jpg'])};
-    id=Object.hasOwn(chapters,hash)?hash:'tide';
+    id=Object.prototype.hasOwnProperty.call(chapters,hash)?hash:'tide';
     offset=id==='v26'?a:id==='v25'?56:0;
     stopAt=null;
     $('impact').hidden=id!=='tide';

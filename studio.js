@@ -13,6 +13,10 @@ function mark(parent,current){
 }
 const film=$('film'),end=$('endvideo'),timed=$('timed'),seek=$('seek');
 const clock=t=>'00:'+t.toFixed(2).padStart(5,'0');
+function lastMatch(items,test){
+  for(let i=items.length-1;i>=0;i--)if(test(items[i]))return i;
+  return -1;
+}
 const loads=new WeakMap();
 function loading(video,on){
   if(video===end){
@@ -47,8 +51,13 @@ function start(video){
   pauseOthers(video);
   $('notice').hidden=true;
   const task=loads.get(video);
-  if(task){task.play=true;loading(video,true);return}
-  video.play().catch(e=>{if(e.name!=='AbortError'&&video.isConnected)failed(video)});
+  if(task){task.play=true;loading(video,true)}
+  // Keep play() inside the tap. Metadata is only needed to restore the seek point.
+  video.play().catch(e=>{
+    if(e.name==='AbortError'||!video.isConnected)return;
+    if(task)task.play=false;
+    failed(video);
+  });
 }
 function toggle(video){
   if(video.paused&&!loads.get(video)?.play)start(video);
@@ -80,9 +89,9 @@ async function load(video,path,at=0,play=false){
       loads.delete(video);
       loading(video,false);
       if(task.at||video===timed)video.currentTime=Math.min(task.at,video.duration);
-      if(task.play)start(video);
     };
     video.src=src;
+    if(play)start(video);
   }catch{if(valid()){loads.delete(video);failed(video)}}
 }
 document.addEventListener('play',e=>pauseOthers(e.target),true);
@@ -110,7 +119,7 @@ function display(t){
   seek.value=t;
   seek.style.setProperty('--progress',t*100/duration()+'%');
   txt($('studioNow'),clock(t));
-  const i=unstarted?-1:Math.min(4,marks.findLastIndex(m=>t>=m-.001));
+  const i=unstarted?-1:Math.min(4,lastMatch(marks,m=>t>=m-.001));
   if(i===active)return;
   active=i;mark($('beats'),$('beats').children[i]);
   const j=i<0?0:i;
@@ -191,7 +200,7 @@ function highlight(t,force=false){
   slider.value=t;
   slider.style.setProperty('--progress',t*100/6+'%');
   txt($('deskStudioNow'),clock(t));
-  const idx=t>=112/24?-1:cues.findLastIndex(at=>at<=t+.001);
+  const idx=t>=112/24?-1:lastMatch(cues,at=>at<=t+.001);
   if(selected===idx&&!force)return;
   selected=idx;
   lines.forEach((line,i)=>{

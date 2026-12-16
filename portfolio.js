@@ -70,7 +70,6 @@ function attachDialogue(video,id,select) {
 const playFullFilm = (() => {
   const dialog = document.getElementById('viewer');
   const video = document.getElementById('original');
-  const label = document.getElementById('now');
   const quality = document.getElementById('quality');
   const cc = dialog.querySelector('.cc');
   if (navigator.connection?.saveData) quality.value = 'lite';
@@ -114,51 +113,104 @@ const playFullFilm = (() => {
   dialog.addEventListener('cancel', e => {
     if (wide()) { e.preventDefault(); normalView(); }
   });
-  let file, title, pendingTime;
+  const help = document.createElement('div');
+  help.id = 'videoHelp';
+  help.hidden = true;
+  help.innerHTML = '<span role="status"></span><div><button type="button" id="tryLite">切到流畅</button><button type="button" id="retryFilm">重试</button><a target="_blank" rel="noopener">单独打开</a></div>';
+  document.getElementById('wideArea').appendChild(help);
+  const smooth = help.querySelector('#tryLite');
+  const retry = help.querySelector('#retryFilm');
+  let file, pendingTime, timer;
+  function clearWait() {
+    clearTimeout(timer);
+    help.hidden = true;
+    dialog.removeAttribute('aria-busy');
+  }
+  function offer(message) {
+    clearWait();
+    smooth.hidden = quality.value === 'lite';
+    retry.textContent = message === '点击继续播放' ? '播放' : '重试';
+    help.querySelector('span').textContent = message;
+    help.hidden = false;
+  }
+  function watchLoad() {
+    if (!help.hidden || !dialog.open) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => offer('载入较慢，可以继续等候'), 6000);
+  }
   function release() {
     normalView();
-    video.onloadedmetadata = video.onplaying = video.onerror = null;
+    clearWait();
+    video.onloadedmetadata = video.onplaying = video.oncanplay = null;
+    video.onseeked = video.onwaiting = video.onerror = null;
     video.pause();
     attachDialogue(video,null,cc);
     video.removeAttribute('src');
     video.removeAttribute('poster');
     video.load();
-    dialog.removeAttribute('aria-busy');
+  }
+  function position() {
+    return pendingTime || video.currentTime || 0;
   }
   function load(at, play) {
     const url = quality.value + '/' + file;
+    clearWait();
     pendingTime = at;
-    label.textContent = title;
+    help.querySelector('a').href = url;
     dialog.setAttribute('aria-busy','true');
-    video.onloadedmetadata = () => {
-      if (pendingTime > 0) video.currentTime = Math.min(pendingTime, video.duration);
-      pendingTime = 0;
-      dialog.removeAttribute('aria-busy');
+    watchLoad();
+    video.onwaiting = watchLoad;
+    video.oncanplay = video.onplaying = () => {
+      if (!pendingTime) clearWait();
     };
-    video.onplaying = () => { label.textContent = title; };
+    video.onseeked = null;
+    video.onloadedmetadata = () => {
+      dialog.removeAttribute('aria-busy');
+      if (!pendingTime) return;
+      const resumeAt = Math.min(pendingTime, video.duration);
+      let retries = 0;
+      video.onseeked = () => {
+        // WebKit can report the first frame after a source change, even after seeking.
+        if (video.currentTime < .2 && resumeAt > .5 && retries < 2) {
+          retries++;
+          video.currentTime = resumeAt;
+          return;
+        }
+        video.onseeked = null;
+        pendingTime = 0;
+        clearWait();
+      };
+      video.currentTime = resumeAt;
+    };
     video.onerror = () => {
       if (!dialog.open) return;
       if (quality.value === 'films') {
         quality.value = 'lite';
-        load(video.currentTime || pendingTime,play);
+        load(position(),play);
       } else {
-        dialog.removeAttribute('aria-busy');
-        label.textContent = '加载失败，请切换画质重试';
+        offer('影片未能载入，请检查网络');
       }
     };
     video.src = url;
     if (play) video.play().catch(error => {
       if (!dialog.open || error.name === 'AbortError' || video.getAttribute('src') !== url) return;
-      dialog.removeAttribute('aria-busy');
-      if (error.name === 'NotAllowedError') label.textContent = title + '　·　请点播放';
+      if (error.name === 'NotAllowedError') offer('点击继续播放');
     });
     else video.load();
   }
-  quality.onchange = () => load(video.currentTime || pendingTime, !video.paused);
+  smooth.onclick = () => {
+    quality.value = 'lite';
+    load(position(),true);
+  };
+  retry.onclick = () => load(position(),true);
+  quality.onchange = () => load(position(), !video.paused || !!video.error);
   document.getElementById('close').onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) release(); };
   return path => {
-    title = label.textContent;
+    if (typeof dialog.showModal !== 'function') {
+      location.assign(path);
+      return;
+    }
     file = path.split('/').pop();
     enter.hidden = ['v25.mp4','seat.mp4','crown.mp4'].includes(file);
     const film = path.replace('/tide-long.mp4','/tide.mp4');
