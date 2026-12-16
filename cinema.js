@@ -278,7 +278,7 @@ if(document.body.className==='notes'){
     $('subtitleMenu').hidden=!overseas;
     attachDialogue(video,id,$('subtitleMenu').querySelector('select'));
     $('portraits').hidden=!portrait;
-    document.title=chapters[id].label.split('　')[0]+' — 王子畅 · 镜头手记';
+    document.title=chapters[id].label.split('　')[0]+' — 镜头手记';
     $('chaptersFloat').hidden=id!=='v26';
     for(const track of document.querySelectorAll('#study .track'))track.hidden=track.dataset.film!==id;
     [...$('chaptersFloat').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===floatId));

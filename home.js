@@ -25,7 +25,7 @@ function select(button, writeHash = true) {
   if (writeHash && location.hash !== '#' + button.dataset.id) {
     history.replaceState(null, '', '#' + button.dataset.id);
   }
-  document.title = button.getAttribute('aria-label') + ' — 王子畅 · 影像作品集';
+  document.title = button.getAttribute('aria-label') + ' — 影像作品集';
   if (current === button) return;
   current.setAttribute('aria-pressed', 'false');
   current = button;
