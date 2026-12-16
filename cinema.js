@@ -154,6 +154,7 @@ if(document.body.className==='notes'){
       }
     }
   }
+  const previews=JSON.parse($('previewFrames').textContent);
   let offset=0;
   let playRequested=false;
   function loadClip(path){
@@ -187,7 +188,7 @@ if(document.body.className==='notes'){
   }
   function seek(time){
     stopAt=null;video.pause();update(time);
-    ready(()=>{video.currentTime=time;canvas.classList.remove('opening')});
+    ready(()=>{video.currentTime=time});
   }
   function fromStart(){stopAt=null;ready(()=>{video.currentTime=start;play()})}
   let stopAt=null;
@@ -224,8 +225,8 @@ if(document.body.className==='notes'){
     canvas.classList.remove('playing');
     canvas.setAttribute('aria-label','播放选段');
   }
+  video.onplaying=()=>canvas.classList.remove('opening');
   video.onplay=()=>{
-    canvas.classList.remove('opening');
     canvas.classList.add('playing');
     canvas.setAttribute('aria-label','暂停选段');
     cancelAnimationFrame(frame);
@@ -235,7 +236,10 @@ if(document.body.className==='notes'){
     if(video.paused&&!video.error)playRequested=false;
     resetPlay();
   };
-  video.onseeked=()=>update(video.currentTime);
+  video.onseeked=()=>{
+    if(video.readyState>=2)canvas.classList.remove('opening');
+    update(video.currentTime);
+  };
   video.ontimeupdate=()=>{
     if(!marks||!video.hasAttribute('src')||id==='yard')return;
     if(video.currentTime>end+.02)seek(end);
@@ -322,7 +326,14 @@ if(document.body.className==='notes'){
     for(const [i,[,name,t]] of marks.entries()){
       const button=document.createElement('button');
       const img=new Image();
-      img.src=marks[i][4]||'frames/'+id+(i+1)+'.jpg';
+      const src=marks[i][4]||'frames/'+id+(i+1)+'.jpg';
+      const preview=previews[id]?.[i];
+      if(preview && img.decode){
+        img.src=preview;
+        const full=new Image();
+        full.src=src;
+        full.decode().then(()=>{img.src=src},()=>{if(!img.naturalWidth)img.src=src});
+      }else img.src=src;
       img.alt='';
       button.append(img,name);
       if(id==='tide'){
@@ -335,7 +346,11 @@ if(document.body.className==='notes'){
     }
     active=-1;
     canvas.classList.add('opening');
-    canvas.style.backgroundImage='url("'+(id==='v26'?(floatId===3?'films/v26.jpg':'frames/key'+floatId+'.jpg'):portrait&&!overseas?'frames/'+id+'1.jpg':'films/'+id+'.jpg')+'")';
+    const poster=id==='v26'&&floatId!==3 ? 'frames/key'+floatId+'.jpg' :
+      id==='v25' ? 'frames/v251.jpg' : 'films/'+id+'.jpg?v=6';
+    video.poster=poster;
+    const preview=previews[id]?.[0];
+    canvas.style.backgroundImage='url("'+poster+'")'+(preview?',url("'+preview+'")':'');
     loadClip(id==='v26'?'frames/cut'+floatId+'.mp4':id==='v25'?'frames/key-end.mp4':selected.file);
     update(start);
   }

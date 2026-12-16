@@ -3,6 +3,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111016">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob: data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://billccang.github.io/portfolio/motion/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="影像作品集">
+<meta property="og:title" content="动作设计">
+<meta property="og:description" content="逐帧查看五组动作、骨架与运动轨迹，检视三维资产。">
+<meta property="og:url" content="https://billccang.github.io/portfolio/motion/">
+<meta property="og:image" content="https://billccang.github.io/portfolio/films/tide.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="《防波堤》雨夜，机甲出拳挡住逼近码头的巨兽。">
 <title>动捕分析与 3D 资产检视</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--paper:#f2f6f4;--muted:#a1b0bf;--dim:#718597;--amber:#ff8854;--ice:#8fedeb;--stroke:rgba(192,219,239,.16);--pad:clamp(26px,5vw,118px);--mono:Consolas,'Courier New',monospace}
 body{margin:0;background:#100f13;color:var(--paper);font:15px/1.55 'Segoe UI','Microsoft YaHei',Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -151,7 +162,7 @@ dialog button:not(.x){position:static;font-size:14px;min-height:44px;color:#f6cd
  @media(max-width:690px){#study{margin-top:0}#app[data-motion] #clip{display:none}#filterBar{grid-area:1/2;justify-self:start}#filterBar button{min-width:43px;min-height:28px;font-size:12px}}
 #cast{gap:26px}#cast button{font-size:15px}
 #app:not([data-motion]) .subtitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22vw}
-@media(max-width:400px){header .return{font-size:12px}#quick{padding:0 6px}}
+@media(max-width:400px){#quick{padding:0 6px}}
 
 #viewbar{position:absolute;bottom:3.4%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px}
 #angles,#bodyMode{position:static;transform:none;display:flex;gap:2px;padding:3px;border:1px solid var(--stroke);border-radius:6px;background:#090b11be}
@@ -198,12 +209,48 @@ dialog button:not(.x){position:static;font-size:14px;min-height:44px;color:#f6cd
  #moments{position:absolute;left:calc(100vw - 26px);transform:translateX(-100%);top:23px;margin:0;gap:2px}
  #moments button{font-size:12px;min-width:44px;min-height:33px}
 }
+header nav{display:flex;align-items:center;gap:clamp(16px,2.35vw,42px);white-space:nowrap}
+header nav a{position:relative;font-size:clamp(14px,1.22vw,17px);font-weight:500;letter-spacing:.03em;color:#dce0e4}
+header nav a[aria-current]{color:#fff}
+header nav a[aria-current]::after{
+ content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:#ff583b
+}
+header nav a:hover{color:white}
+#app[data-starting] #stage>:not(#load):not(canvas){visibility:hidden}
+#load:not(.fail){
+ display:flex;justify-content:center;align-items:center;gap:10px;
+ font-size:14px;letter-spacing:.05em;line-height:1.5;padding:16px;color:#f4ede0
+}
+#load:not(.fail)::before{
+ content:"";width:15px;height:15px;border:2px solid #ffd89b50;border-top-color:#ffd89b;
+ border-radius:50%;animation:preparing 1s linear infinite
+}
+#load[hidden]{display:none!important}
+@keyframes preparing{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#load:not(.fail)::before{animation:none}}
+#stage #toast{bottom:calc(3.4% + 58px);max-width:min(90%,480px);padding:9px 14px}
+@media(max-width:800px){
+ #app{grid-template-rows:96px minmax(370px,1fr) auto;min-height:676px}
+ header{display:grid;grid-template-columns:1fr auto;grid-template-rows:52px 44px}
+ header nav{grid-column:1/-1;grid-row:2;gap:0;justify-content:space-between}
+ header nav a{font-size:clamp(12px,3.7vw,14px);letter-spacing:0}
+ header nav a[aria-current]::after{bottom:0}
+ header section{gap:14px}
+}
+@media(max-width:690px){
+ #stage #toast{white-space:pre-line;bottom:106px;font-size:13px;line-height:1.5;width:max-content}
+}
+@media(max-width:360px){
+ #app[data-motion] #stats{font-size:10px}
+}
 </style></head><body>
-<main id="app"><header><section><a class="brand" aria-label="返回作品放映" href="../index.html"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 36" fill="#faf9ef"><path d="M0 3h8l8 20L25 3h7L19 33h-7zM25 23l4-9 4 9 9-20h8L37 33h-7z"/><circle cx="48.5" cy="29.5" r="3.5" fill="#93f7cc"/></svg></a><a class="return" href="../index.html">回放映页</a><span class="small">三维动作研究</span></section>
+<main id="app" data-starting><header><section><a class="brand" aria-label="返回作品放映" href="../index.html"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 36" fill="#faf9ef"><path d="M0 3h8l8 20L25 3h7L19 33h-7zM25 23l4-9 4 9 9-20h8L37 33h-7z"/><circle cx="48.5" cy="29.5" r="3.5" fill="#ff583b"/></svg></a></section>
+<nav aria-label="主要导航"><a class="return" href="../index.html">作品放映</a><a href="../index.html#crown">海外短剧</a><a href="../notes.html">镜头手记</a><a href="../studio.html">制片流程</a><a href="index.html" aria-current="page">动作设计</a></nav>
 <section><button id="about">说明</button><button id="quick">＋ 导入模型</button></section></header>
 <div id="stage">
 <div id="cast"><button data-view="motion">动捕分析</button><button data-view="case">3D 资产检视</button></div>
-<div id="load">正在加载动捕数据…</div>
+<div id="load" role="status">正在加载动捕数据…</div>
+<div hidden id="toast" role="status"></div>
 <div class="meta"><div class="mono">MOTION STUDY</div><h1 id="name">动作检视工具</h1><div class="subtitle" id="sub">CMU / BVH</div>
 <div id="moments" role="group" aria-label="动作定格" hidden></div><div id="stats"><em>三角面</em><span id="tris" data-num>—</span><em>骨骼</em><span id="joints" data-num>—</span><em>动画</em><span id="clips" data-num>—</span><em>FPS</em><span data-num id="fps">—</span></div><div id="study" hidden><div>骨盆水平速度 <small>相对值</small></div>
  <svg viewBox="0 0 164 44" id="curve" role="img" aria-label="片段内骨盆相对水平速度"><path id="speedLine"/><path id="speedHead" d="M0 0V44"/></svg>
@@ -230,7 +277,7 @@ dialog button:not(.x){position:static;font-size:14px;min-height:44px;color:#f6cd
 <input id="scrub" type="range" min="0" max="1" step=".001" value="0" aria-label="动画进度">
 <span id="time"><b id="elapsed">0.00</b> <i>/ <span id="duration">0.00</span> s</i></span>
 <div id="speeds"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="0.5" aria-pressed="false">0.5×</button></div></div></div>
-<div hidden id="toast"></div><div hidden id="filedrop">松开载入 GLB <small>A.glb　/　B.glb　·　仅在本机读取</small></div></main>
+<div hidden id="filedrop">松开载入 GLB <small>A.glb　/　B.glb　·　仅在本机读取</small></div></main>
 <dialog id="importer"><button class="x" aria-label="关闭">×</button><h2>导入角色</h2><p>选择自带贴图的 GLB。可分别替换两个角色，原有材质、骨架和动画随文件读取。</p>
 <div class="slots"><div class="slot"><div>角色 A<small id="queenNote">等待导入</small></div><button id="queenClear">移除</button><button id="queenBtn">选择 GLB</button></div>
 <div class="slot"><div>角色 B<small id="dragonNote">等待导入</small></div><button id="dragonClear">移除</button><button id="dragonBtn">选择 GLB</button></div></div>
@@ -243,7 +290,7 @@ dialog button:not(.x){position:static;font-size:14px;min-height:44px;color:#f6cd
 <p>「原始」保留标定帧之后的采样。「平滑」对九帧做对称高斯加权，再按父子关节恢复骨段长度。点关节名和帧号可定位本段位移最大的相邻采样，左右键每次走一个采样点。高速运动也可能产生较大位移，平滑会损失部分爆发感。速度曲线以当前片段原始峰值为基准。</p>
 <p>动作数据来自卡内基梅隆大学 CMU Graphics Lab，BVH 转换由 Bruce Hahne 完成。项目工作包括动作数据处理、可视化、交互检视与场景整合。<br><small>The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</small></p>
 <p>八角石台使用 Sculta-Pipe 建模，在 Three.js 中通过 GLTFLoader 读取。摄影棚环境光采用 Poly Haven 的 Studio Small 09，按 CC0 许可使用。</p>
-<p>拖入独立 GLB 可检视自己的角色。支持内嵌贴图、骨架、变形目标和动画片段。没有动画的静态模型不会显示播放条。三角面、骨骼和动画按当前画面统计，FPS 为本机渲染帧率。</p>
+<p>拖入独立 GLB 可检视自己的角色。支持内嵌贴图、骨架、变形目标和动画片段。没有动画的静态模型不会显示播放条。三角面、骨骼和动画按当前画面统计，FPS 仅在动画播放时显示。</p>
 <p>空格暂停，左右键步进，R 复位。动捕页用 B 切换分解、W 切换轨迹。正面、侧面、背面按点击时的双肩朝向取景。GLB 页用 B 切换骨骼、W 切换网格，动画按 1/30 秒步进。触摸屏可单指旋转、双指缩放与平移。</p>
 <p>检视器按模型包围盒自动调整显示大小。下载的 GLB 保留原始比例。当前为网页端预览，尚未在 Unity 或 UE 中验证。</p>
 <div class="row"><button data-dl="Plinth">八角台座 ↓</button></div><p id="downloadError" role="alert"></p></dialog>
@@ -8094,7 +8141,7 @@ async function get(k){
  }catch(e){tip(e.message);$('downloadError').textContent=e.message}
 }
 all('[data-dl]').forEach(b=>b.onclick=()=>get(b.dataset.dl));all('.x').forEach(b=>b.onclick=()=>b.parentNode.close());$('about').onclick=()=>$('info').showModal();
-const fatal=e=>{console.error(e);$('load').hidden=false;$('load').className='fail';$('load').textContent='无法启动三维检视。请用支持 WebGL 的桌面浏览器打开。'+e.message};
+const fatal=e=>{$('app').removeAttribute('data-starting');console.error(e);$('load').hidden=false;$('load').className='fail';$('load').textContent='无法启动三维检视。请用支持 WebGL 的桌面浏览器打开。'+e.message};
 window.addEventListener('unhandledrejection',ev=>tip(ev.reason.message??'未能读取文件'));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 async function launch(){
@@ -8236,6 +8283,7 @@ async function launch(){
  function size(){redraw=true;w=stage.clientWidth;h=stage.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio,Math.min(1.5,Math.sqrt(2850000/(w*h)))),1.8));renderer.setSize(w,h,false);if(enabled.length||show==='motion')fit(Math.max(angle,0))}
  size();new ResizeObserver(size).observe(stage);
  function renderMode(){
+  redraw=true;
   for(let a of Object.values(records)){
    if(a.helper)a.helper.visible=a.mount.visible&&bones;
    for(let [m,mat] of a.meshes)m.material=wire?wireMat:mat
@@ -8299,6 +8347,7 @@ async function launch(){
  function timeline(){
   $('timeline').hidden=!main;$('static').hidden=!!main;
   if(!main){
+   play(false);
    $('message').textContent=show==='case'?'Sculta-Pipe　·　内嵌石纹与法线贴图':'静态预览　·　文件中没有动画片段';
    $('get').textContent=show==='duo'?'资产清单 ↗':'下载 GLB ↓';
    $('get').onclick=()=>show==='duo'?$('info').showModal():get(show==='case'?'Plinth':show);return;
@@ -8311,15 +8360,15 @@ async function launch(){
  }
  function play(flag){
    running=flag;redraw=true;
-   const still=show==='motion'&&!flag;
+   const still=!flag;
    document.querySelector('#stats em:last-of-type').textContent=still?'状态':'FPS';
-   $('fps').textContent=still?'定格':'—';
+   $('fps').textContent=still?(show==='motion'?'定格':main?'暂停':'静止'):'—';
    $('play').setAttribute('aria-label',flag?'暂停':'播放');$('playicon').setAttribute('d',flag?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3v18l15-9Z')}
  function seek(t){if(!main)return;play(false);let pos=clamp(t,0,main.duration);if(show==='motion'){main.pos=Math.round(pos*120)/120;return}for(let a of activeAssets())if(a.action)a.pos=pos/main.duration*a.duration}
  $('clip').onchange=()=>{let [k,j]=$('clip').value.split('|');if(k==='motion')return selectMotion(+j);main=records[k];activate(main,+j);timeline()};
  $('scrub').oninput=()=>seek(+$('scrub').value);$('play').onclick=()=>play(!running);$('prev').onclick=()=>seek(main.pos-sampleStep());$('next').onclick=()=>seek(main.pos+sampleStep());
  for(let b of all('[data-rate]'))b.onclick=()=>{speed=+b.dataset.rate;for(let n of all('[data-rate]'))press(n,n===b)};
- $('power').oninput=()=>renderer.toneMappingExposure=+$('power').value;
+ $('power').oninput=()=>{renderer.toneMappingExposure=+$('power').value;redraw=true};
 
 
  function refresh(k){
@@ -8457,7 +8506,7 @@ async function launch(){
    $('speedLine').setAttribute('d',v.map((n,i)=>(i?'L':'M')+(i*163/(a.samples-1)).toFixed(2)+' '+(42-39*n/peak).toFixed(2)).join(' '));
    const d=db.deltas[a.key],part=({LeftToeBaseEnd:'左足尖',RightToeBaseEnd:'右足尖',RightUpLeg:'右髋',RightLeg:'右膝'})[d.joint];
    $('inspect').textContent=part+'　F'+d.frame1+' → '+d.frame2+'　↗';
-   $('inspect').onclick=()=>{seek((d.frame2-1)/120);tip(part+'相邻两帧位移占标准化身高　原始 '+(d.scaled_raw/18.2).toFixed(1)+'%　平滑 '+(d.scaled_filtered/18.2).toFixed(1)+'%')};
+   $('inspect').onclick=()=>{seek((d.frame2-1)/120);tip(part+'相邻两帧位移占标准化身高\n原始 '+(d.scaled_raw/18.2).toFixed(1)+'%　平滑 '+(d.scaled_filtered/18.2).toFixed(1)+'%')};
  }
  function filterMotion(flag){
   smooth=flag;for(let a of samples)a.xyz=flag?a.soft:a.raw;
@@ -8599,11 +8648,11 @@ async function launch(){
 
  selectMotion(4);
  $('moments').children[1].click();
- $('load').hidden=true;
+ $('load').textContent='正在绘制首帧…';
  let frames=0,last=performance.now(),refTime=last;
  function draw(now){
   const dt=clamp((now-last)/1000,0,.15);last=now;
-  if(show==='motion'&&!running&&!spin&&!redraw){
+  if(!running&&!spin&&!redraw){
     frames=0;refTime=now;requestAnimationFrame(draw);return;
   }
   if(main){
@@ -8616,7 +8665,11 @@ async function launch(){
   }
   if(spin)ctl.update();
   renderer.render(scene,cam);redraw=false;
-  frames++;if((show!=='motion'||running)&&now-refTime>700){$('fps').textContent=Math.round(frames*1000/(now-refTime));frames=0;refTime=now}
+  if($('app').hasAttribute('data-starting')){
+   $('app').removeAttribute('data-starting');
+   $('load').hidden=true;
+  }
+  frames++;if(running&&now-refTime>700){$('fps').textContent=Math.round(frames*1000/(now-refTime));frames=0;refTime=now}
   requestAnimationFrame(draw)
  }
  requestAnimationFrame(draw)

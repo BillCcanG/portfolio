@@ -18,7 +18,7 @@ nav .cast-link{opacity:1;font-weight:600;gap:7px;white-space:nowrap}
 nav .cast-link:before{content:"";width:6px;height:6px;border-radius:50%;background:#995339}
 .screen nav .cast-link:before{background:#f0b48a}
 nav a:after{content:"";height:1px;background:currentColor;position:absolute;bottom:2px;left:0;width:calc(100% - .12em);transform:scaleX(0);transform-origin:left;transition:transform .35s}
-nav a:hover:after,nav a[aria-current]:after{transform:scaleX(1)}
+header nav a[aria-current]:after{transform:scaleX(1)}
 .screen{background:#080d12;color:#f8f8f8;min-height:100svh;isolation:isolate}
 .screen .brand img{filter:grayscale(1) brightness(1.35)}
 .screen header{text-shadow:0 1px 12px #0008}

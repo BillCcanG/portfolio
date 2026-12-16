@@ -34,7 +34,7 @@ function select(button, writeHash = true) {
   $('name').textContent = button.getAttribute('aria-label');
   $('poster').setAttribute('aria-label', '播放' + button.getAttribute('aria-label'));
   $('genre').textContent = kind;
-  $('longcut').hidden = id !== 'tide';
+  $('score').hidden = $('longcut').hidden = id !== 'tide';
   $('playtext').textContent = id === 'tide' ? '播放动作版' : '播放影片';
   $('logline').textContent = lines[id];
   const overseas=id==='crown'||id==='seat';
@@ -54,24 +54,45 @@ function select(button, writeHash = true) {
   $('detail').hidden = !href;
   $('detail').textContent = label || '';
   $('detail').href = href || '';
-  let cover = button.querySelector('img').cloneNode();
-  if (id === 'v25' || overseas) {
-    cover = document.createElement('div');
-    cover.className = 'triptych';
-    const keys=id==='crown'?['crown1','crown2','crown4']:id==='seat'?['seat3','seat2','seat4']:['key-1','key-2','key-3'];
-    for (const key of keys) {
-      const image = new Image();
-      image.src = 'frames/' + key + '.jpg';
-      image.alt = '';
-      cover.append(image);
-    }
-  }
-  cover.classList.add('still', id);
-  const previous = scene.lastElementChild;
-  scene.replaceChildren(previous, cover);
-  const transition = cover.getAnimations()[0];
-  if (transition) transition.finished.then(() => previous.remove(), () => previous.remove());
-  else previous.remove();
+  showArtwork(button);
+}
+
+// Only the selected film needs full-size stills. The reel doubles as an instant preview.
+async function showArtwork(button) {
+  const id = button.dataset.id;
+  const thumb = button.querySelector('img');
+  const main = 'films/'+id+'.jpg?v=6';
+  const sides = {crown:['crown1','crown4'],seat:['seat3','seat4'],v25:['key-1','key-3']}[id];
+  const paths = sides ? ['frames/'+sides[0]+'.jpg',main,'frames/'+sides[1]+'.jpg'] : [main];
+  const preview = new Image();
+  preview.alt = '';
+  preview.src = thumb.currentSrc || thumb.src;
+  preview.className = 'still '+id+' preview';
+  if (preview.decode) await preview.decode().catch(()=>{});
+  if (button !== current) return;
+  if (preview.naturalWidth) scene.replaceChildren(preview);
+  const stills = paths.map(async url => {
+    const image = new Image();
+    image.alt = '';
+    image.fetchPriority = url === main ? 'high' : 'auto';
+    const ready = new Promise(resolve => { image.onload = () => resolve(true); image.onerror = () => resolve(false); });
+    image.src = url;
+    if (!await ready) return null;
+    if (image.decode) await image.decode().catch(()=>{});
+    return image;
+  });
+  const primary = await stills[sides?1:0];
+  if (!primary || button !== current) return;
+  primary.className = 'still '+id;
+  scene.replaceChildren(primary);
+  if (!sides) return;
+  const [left, ,right] = await Promise.all(stills);
+  if (!left || !right || !primary.isConnected) return;
+  const cover = document.createElement('div');
+  cover.className = 'still triptych '+id;
+  primary.className = '';
+  cover.append(left,primary,right);
+  scene.replaceChildren(cover);
 }
 
 function advance(step) {
@@ -84,6 +105,17 @@ function route() {
   const id = location.hash.slice(1) || new URLSearchParams(location.search).get('v');
   const entry = {game:'v26', film:'front', drama:'v25', action:'round', story:'v17'};
   select(films.find(f => f.dataset.id === (entry[id] || id)) || films[0], false);
+}
+const first = scene.firstElementChild;
+if (!first.complete || !first.naturalWidth) {
+  const thumb = films[0].querySelector('img');
+  const initial = new Image();
+  initial.className = 'still tide preview';
+  initial.alt = '';
+  initial.src = thumb.currentSrc || thumb.src;
+  scene.prepend(initial);
+  first.onload = () => initial.remove();
+  first.onerror = () => first.remove();
 }
 route();
 window.addEventListener('hashchange', route);

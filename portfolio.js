@@ -232,7 +232,7 @@ const playFullFilm = (() => {
     for (const track of dialog.querySelectorAll('.track')) {
       track.hidden = film !== 'films/' + track.dataset.film + '.mp4';
     }
-    video.poster = film.endsWith('/v25.mp4') ? 'frames/key-2.jpg' : film.replace('.mp4','.jpg');
+    video.poster = film.replace('.mp4','.jpg?v=6');
     attachDialogue(video,file.split('.')[0],cc);
     dialog.showModal();
     load(0,true);
