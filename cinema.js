@@ -304,9 +304,29 @@ if(document.body.className==='notes'){
         const script=document.createElement('script');
         script.id='yard-data';
         script.src='yard.js';
+        const modes=$('court').querySelectorAll('[data-mode]');
+        const tools=$('court').querySelectorAll('[data-area],#y-slide');
+        const status=$('yardStatus');
+        status.hidden=false;
+        status.textContent='正在载入比对数据…';
+        tools.forEach(el=>el.disabled=true);
+        // Remember the selected view while the comparison data is in flight.
+        let requested;
+        for(const button of modes)button.onclick=()=>{
+          requested=button;
+          for(const option of modes)option.setAttribute('aria-pressed',String(option===button));
+          $('y-proof').hidden=button.dataset.mode!=='proof';
+        };
+        script.onload=()=>{
+          status.hidden=true;
+          tools.forEach(el=>el.disabled=false);
+          if(requested&&!$('court').hidden)requested.click();
+        };
         script.onerror=()=>{
           script.remove();
-          $('y-hint').textContent='比对数据加载失败，请刷新重试';
+          status.textContent='比对数据未能载入，点击重试';
+          status.disabled=false;
+          status.onclick=()=>{status.disabled=true;display()};
         };
         document.head.append(script);
       }
