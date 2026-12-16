@@ -155,3 +155,40 @@
   #viewer:has(.cc:not([hidden])) .cc{min-width:0;width:78px}
   #viewer #close{min-width:38px;width:38px}
 }
+
+#screenBox,#wideArea{display:contents}
+#viewer #widePlay{display:none}
+@media(pointer:coarse),(max-width:760px){
+  #viewer #widePlay:not([hidden]){
+    flex:none;display:inline-flex;align-items:center;justify-content:center;width:auto;
+    min-width:46px;height:38px;padding:0 7px;gap:5px;border:1px solid #ffffff42;border-radius:4px;
+    color:white;background:#ffffff0a;font-size:14px;font-weight:500;letter-spacing:.04em
+  }
+  #viewer #widePlay::before{content:"";width:15px;height:10px;box-sizing:border-box;border:1.4px solid currentColor;border-radius:2px}
+  #viewer:has(#widePlay:not([hidden])) #now{min-width:0;line-height:1.4;letter-spacing:0}
+}
+@media(max-width:370px){
+  #viewer #widePlay::before{display:none}
+  #viewer .bar{padding-inline:10px}
+  #viewer:has(#widePlay:not([hidden])) #now{font-size:13px}
+}
+#viewer:has(#screenBox.wide) .bar{visibility:hidden}
+#viewer #screenBox.wide{
+  position:fixed;inset:0;z-index:2;display:block;width:100%;height:100%;background:black;overflow:hidden
+}
+#screenBox.wide #wideArea{display:block;position:absolute;inset:0;width:100%;height:100%;background:#000}
+#viewer #screenBox.wide #original{
+  display:block;object-fit:contain;width:100%;height:100%;max-height:none;max-width:none;aspect-ratio:auto
+}
+#viewer #leaveWide:not([hidden]){
+  position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:3px;min-height:44px;padding:0 13px 0 8px;background:#0009;
+  color:#fff;border:1px solid #ffffff35;font-size:14px;border-radius:24px;z-index:3
+}
+@media(orientation:portrait){
+  #screenBox.wide #wideArea{
+    width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;
+    transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg)
+  }
+  #viewer #leaveWide:not([hidden]){left:max(12px,env(safe-area-inset-top));top:max(10px,env(safe-area-inset-right))}
+}

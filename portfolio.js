@@ -74,8 +74,49 @@ const playFullFilm = (() => {
   const quality = document.getElementById('quality');
   const cc = dialog.querySelector('.cc');
   if (navigator.connection?.saveData) quality.value = 'lite';
+  const screenBox = document.getElementById('screenBox');
+  const enter = document.getElementById('widePlay');
+  const leave = document.getElementById('leaveWide');
+  const wide = () => screenBox.classList.contains('wide');
+  let locked = false;
+  function normalView() {
+    if (!wide()) return;
+    screenBox.classList.remove('wide');
+    leave.hidden = true;
+    if (locked) screen.orientation.unlock();
+    locked = false;
+    if (dialog.open) enter.focus({preventScroll:true});
+    if (document.fullscreenElement === screenBox) document.exitFullscreen();
+  }
+  enter.onclick = async () => {
+    screenBox.classList.add('wide');
+    leave.hidden = false;
+    leave.focus({preventScroll:true});
+    // When native fullscreen or orientation lock is unavailable the inner frame
+    // rotates within the viewport. Never reload the playing media on rotation.
+    if (!document.fullscreenEnabled || !screenBox.requestFullscreen) return;
+    try {
+      await screenBox.requestFullscreen({navigationUI:'hide'});
+      if (wide() && screen.orientation?.lock) {
+        await screen.orientation.lock('landscape');
+        if (wide()) locked = true;
+        else screen.orientation.unlock();
+      }
+    } catch (err) {
+      if (!['NotSupportedError','SecurityError','TypeError','NotAllowedError','AbortError'].includes(err.name))
+        console.warn('全屏不可用，使用页内横屏',err);
+    }
+  };
+  leave.onclick = normalView;
+  screenBox.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement !== screenBox) normalView();
+  });
+  dialog.addEventListener('cancel', e => {
+    if (wide()) { e.preventDefault(); normalView(); }
+  });
   let file, title, pendingTime;
   function release() {
+    normalView();
     video.onloadedmetadata = video.onplaying = video.onerror = null;
     video.pause();
     attachDialogue(video,null,cc);
@@ -119,6 +160,7 @@ const playFullFilm = (() => {
   return path => {
     title = label.textContent;
     file = path.split('/').pop();
+    enter.hidden = ['v25.mp4','seat.mp4','crown.mp4'].includes(file);
     const film = path.replace('/tide-long.mp4','/tide.mp4');
     for (const track of dialog.querySelectorAll('.track')) {
       track.hidden = film !== 'films/' + track.dataset.film + '.mp4';
