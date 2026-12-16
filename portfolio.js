@@ -121,6 +121,14 @@ const playFullFilm = (() => {
   const smooth = help.querySelector('#tryLite');
   const retry = help.querySelector('#retryFilm');
   let file, pendingTime, timer;
+  let manual = false;
+  function lowerQuality() {
+    return { films:'lite', lite:'mobile' }[quality.value];
+  }
+  function stepDown(play) {
+    quality.value = lowerQuality();
+    load(position(),play);
+  }
   function clearWait() {
     clearTimeout(timer);
     help.hidden = true;
@@ -128,7 +136,8 @@ const playFullFilm = (() => {
   }
   function offer(message) {
     clearWait();
-    smooth.hidden = quality.value === 'lite';
+    smooth.hidden = !lowerQuality();
+    smooth.textContent = quality.value === 'films' ? '切到流畅' : '切到省流';
     retry.textContent = message === '点击继续播放' ? '播放' : '重试';
     help.querySelector('span').textContent = message;
     help.hidden = false;
@@ -136,7 +145,14 @@ const playFullFilm = (() => {
   function watchLoad() {
     if (!help.hidden || !dialog.open) return;
     clearTimeout(timer);
-    timer = setTimeout(() => offer('载入较慢，可以继续等候'), 6000);
+    const started = video.currentTime > .1 && !pendingTime;
+    const delay = !manual && lowerQuality() ? (started ? 3200 : 8000) : 6000;
+    timer = setTimeout(() => {
+      if (!dialog.open || (video.paused && video.readyState >= 2)) return;
+      // Keep a manual choice on slow links. Only step down automatically on default playback.
+      if (!manual && lowerQuality() && !video.paused) stepDown(true);
+      else offer('载入较慢，可以继续等候');
+    },delay);
   }
   function release() {
     normalView();
@@ -158,7 +174,6 @@ const playFullFilm = (() => {
     pendingTime = at;
     help.querySelector('a').href = url;
     dialog.setAttribute('aria-busy','true');
-    watchLoad();
     video.onwaiting = watchLoad;
     video.oncanplay = video.onplaying = () => {
       if (!pendingTime) clearWait();
@@ -184,26 +199,26 @@ const playFullFilm = (() => {
     };
     video.onerror = () => {
       if (!dialog.open) return;
-      if (quality.value === 'films') {
-        quality.value = 'lite';
-        load(position(),play);
+      if (lowerQuality()) {
+        stepDown(play);
       } else {
         offer('影片未能载入，请检查网络');
       }
     };
     video.src = url;
+    watchLoad();
     if (play) video.play().catch(error => {
       if (!dialog.open || error.name === 'AbortError' || video.getAttribute('src') !== url) return;
       if (error.name === 'NotAllowedError') offer('点击继续播放');
     });
     else video.load();
   }
-  smooth.onclick = () => {
-    quality.value = 'lite';
-    load(position(),true);
-  };
+  smooth.onclick = () => stepDown(true);
   retry.onclick = () => load(position(),true);
-  quality.onchange = () => load(position(), !video.paused || !!video.error);
+  quality.onchange = () => {
+    manual = true;
+    load(position(), !video.paused || !!video.error);
+  };
   document.getElementById('close').onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) release(); };
   return path => {
