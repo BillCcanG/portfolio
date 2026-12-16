@@ -218,3 +218,8 @@ footer{display:flex;align-items:center;justify-content:space-between;min-height:
  .tools{margin:0}
  .guide{margin-bottom:2px}
 }
+
+.intro .subnav a{min-height:44px}
+.intro .subnav a[href^="art"]{color:#fda17f}
+@media(max-width:1024px){.intro{flex-wrap:wrap}.intro .subnav{margin-left:0;flex-basis:100%;gap:clamp(16px,4vw,42px)}}
+@media(max-width:620px){.intro .subnav{justify-content:space-between;gap:4px}.intro .subnav a{letter-spacing:0}}

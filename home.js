@@ -34,7 +34,7 @@ function select(button, writeHash = true) {
   $('name').textContent = button.getAttribute('aria-label');
   $('poster').setAttribute('aria-label', '播放' + button.getAttribute('aria-label'));
   $('genre').textContent = kind;
-  $('score').hidden = $('longcut').hidden = id !== 'tide';
+  $('concept').hidden = $('score').hidden = $('longcut').hidden = id !== 'tide';
   $('playtext').textContent = id === 'tide' ? '播放动作版' : '播放影片';
   $('logline').textContent = lines[id];
   const overseas=id==='crown'||id==='seat';
@@ -60,6 +60,7 @@ function select(button, writeHash = true) {
 // Only the selected film needs full-size stills. The reel doubles as an instant preview.
 async function showArtwork(button) {
   const id = button.dataset.id;
+  if (id === 'tide') return showMecha();
   const thumb = button.querySelector('img');
   const main = 'films/'+id+'.jpg?v=6';
   const sides = {crown:['crown1','crown4'],seat:['seat3','seat4'],v25:['key-1','key-3']}[id];
@@ -106,17 +107,22 @@ function route() {
   const entry = {game:'v26', film:'front', drama:'v25', action:'round', story:'v17'};
   select(films.find(f => f.dataset.id === (entry[id] || id)) || films[0], false);
 }
-const first = scene.firstElementChild;
-if (!first.complete || !first.naturalWidth) {
+const mecha = scene.querySelector('picture');
+function showMecha() {
+  if (!mecha.isConnected) scene.replaceChildren(mecha);
+  const primary = mecha.querySelector('img');
+  if (primary.complete && primary.naturalWidth) return;
   const thumb = films[0].querySelector('img');
   const initial = new Image();
   initial.className = 'still tide preview';
   initial.alt = '';
   initial.src = thumb.currentSrc || thumb.src;
   scene.prepend(initial);
-  first.onload = () => initial.remove();
-  first.onerror = () => first.remove();
+  primary.onload = () => initial.remove();
+  primary.onerror = () => mecha.remove();
+  if (primary.complete && !primary.naturalWidth) mecha.remove();
 }
+showMecha();
 route();
 window.addEventListener('hashchange', route);
 window.addEventListener('pageshow', event => { if (event.persisted) route(); });

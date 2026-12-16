@@ -10,10 +10,10 @@
 <meta property="og:title" content="动作设计">
 <meta property="og:description" content="逐帧查看五组动作、骨架与运动轨迹，检视三维资产。">
 <meta property="og:url" content="https://billccang.github.io/portfolio/motion/">
-<meta property="og:image" content="https://billccang.github.io/portfolio/films/tide.jpg">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="《防波堤》雨夜，机甲出拳挡住逼近码头的巨兽。">
+<meta property="og:image" content="https://billccang.github.io/portfolio/films/tide-mecha.jpg">
+<meta property="og:image:width" content="2048">
+<meta property="og:image:height" content="1152">
+<meta property="og:image:alt" content="《防波堤》战损机甲，灰色装甲间亮着橙色面甲。">
 <title>动捕分析与 3D 资产检视</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--paper:#f2f6f4;--muted:#a1b0bf;--dim:#718597;--amber:#ff8854;--ice:#8fedeb;--stroke:rgba(192,219,239,.16);--pad:clamp(26px,5vw,118px);--mono:Consolas,'Courier New',monospace}
 body{margin:0;background:#100f13;color:var(--paper);font:15px/1.55 'Segoe UI','Microsoft YaHei',Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -8162,16 +8162,60 @@ async function launch(){
   const val=new T.RGBELoader().parse(from64(base)),map=new T.DataTexture(val.data,val.width,val.height,T.RGBAFormat,val.type);
   map.flipY=true;map.mapping=T.EquirectangularReflectionMapping;map.colorSpace=T.LinearSRGBColorSpace;
   map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
-  const env=pm.fromEquirectangular(map);map.dispose();scene.environment=env.texture;if(backdrop)backdrop.dispose();backdrop=env;
+  const env=pm.fromEquirectangular(map);map.dispose();scene.environment=env.texture;redraw=true;if(backdrop)backdrop.dispose();backdrop=env;
  }
- let stageReady;
+ let stageReady,stoneReady=false,finishing;
+ function stoneMessage(){
+  if(!stoneReady)return finishing?'模型已就绪，正在载入石纹…':'石纹未载入，重新打开可重试';
+  return 'Sculta-Pipe　·　内嵌石纹与法线贴图';
+ }
+ async function openStage(){
+  // The small preview has the full vertex, UV and index buffers of Plinth.glb.
+  if('DecompressionStream' in window&&!db.Plinth){
+   try{
+    const file=await asset('preview','plinth-preview.js');
+    const stream=new Blob([from64(file.data)]).stream().pipeThrough(new DecompressionStream('gzip'));
+    await load('Plinth',await new Response(stream).arrayBuffer());
+    return;
+   }catch(e){console.warn('石台预览不可用，改读完整模型。',e)}
+  }
+  await load('Plinth',from64((await plinthFile()).data));
+  stoneReady=true;
+ }
  function ensureStage(){
-   if(!stageReady)stageReady=Promise.all([plinthFile(),backdrop?null:asset('hdr','studio-hdr.js')])
-     .then(async ([model,light])=>{
-       if(!backdrop)environment(light.data);
-       await load('Plinth',from64(model.data));
-     }).catch(error=>{stageReady=null;throw error});
-   return stageReady;
+  if(!stageReady)stageReady=openStage().catch(e=>{stageReady=null;throw e});
+  return stageReady;
+ }
+ async function finishStone(){
+  const full=await loader.parseAsync(from64((await plinthFile()).data),'');
+  const materials=[];
+  full.scene.traverse(o=>{
+   if(o.isMesh){materials.push(o.material);o.geometry.dispose()}
+  });
+  const meshes=records.Plinth.meshes;
+  if(meshes.length!==materials.length)throw Error('石台贴图与模型不匹配。');
+  // Keep the current pose, zoom and wireframe choice while the maps arrive.
+  meshes.forEach((pair,i)=>{
+   const material=materials[i];
+   material.envMapIntensity=1.02;
+   pair[1].dispose();pair[1]=material;
+   if(!wire)pair[0].material=material;
+  });
+  stoneReady=true;redraw=true;
+ }
+ function completeStage(){
+  if(!stoneReady&&!finishing){
+   finishing=finishStone().catch(e=>{console.warn(e)}).finally(()=>{
+    finishing=null;
+    if(show==='case')$('message').textContent=stoneMessage();
+   });
+  }
+  if(!backdrop)asset('hdr','studio-hdr.js').then(file=>{
+   if(!backdrop)environment(file.data);
+  }).catch(e=>{
+   console.warn(e);
+   if(show==='case')tip('环境光未载入，暂用场景灯光。');
+  });
  }
  const light=(x,y,z,col,val)=>{let l=new T.DirectionalLight(col,val);l.position.set(x,y,z);scene.add(l);return l};
  const sun=light(4,8,4,0xffe3c7,1.72);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.006;sun.shadow.bias=-.00012;
@@ -8333,13 +8377,14 @@ async function launch(){
  let requestedView;
  async function request(k){
   requestedView=k;
-  if(k==='motion')return orientView(k);
+  if(k==='motion'){if(!busy)$('load').hidden=true;return orientView(k)}
   if(!records.Plinth){
-    $('load').textContent='正在加载模型展台…';$('load').hidden=false;
+    $('load').textContent='正在载入石台模型…';$('load').hidden=false;
     try{await ensureStage()}catch(e){tip(e.message);return}
     finally{if(!busy)$('load').hidden=true}
     if(requestedView!==k)return;
   }
+  completeStage();
   if(k==='duo'&&users.some(u=>!records[u])){importDialog(users.find(id=>!records[id]));return}
   if(users.includes(k)&&!records[k])return importDialog(k);
   orientView(k)
@@ -8348,7 +8393,7 @@ async function launch(){
   $('timeline').hidden=!main;$('static').hidden=!!main;
   if(!main){
    play(false);
-   $('message').textContent=show==='case'?'Sculta-Pipe　·　内嵌石纹与法线贴图':'静态预览　·　文件中没有动画片段';
+   $('message').textContent=show==='case'?stoneMessage():'静态预览　·　文件中没有动画片段';
    $('get').textContent=show==='duo'?'资产清单 ↗':'下载 GLB ↓';
    $('get').onclick=()=>show==='duo'?$('info').showModal():get(show==='case'?'Plinth':show);return;
   }
@@ -8399,7 +8444,7 @@ async function launch(){
   let done=[],errors=[];
   try{
    requestedView='import';
-   await ensureStage();
+   await ensureStage();completeStage();
    for(let [k,f] of Object.entries(chosen)){
     try{let buf=await f.arrayBuffer(),payload=to64(buf);await load(k,buf);db[k]={name:f.name,data:payload};done.push(k)}
     catch(e){errors.push(names[k]+'　'+e.message)}

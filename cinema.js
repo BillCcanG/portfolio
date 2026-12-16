@@ -92,7 +92,6 @@ if(document.body.className==='notes'){
         [12,'掌心',13,'父亲摊开手。最后一镜只留钥匙和手心，到这里切出。']
       ]
     },
-    yard:{label:'院落　/　连续性检查',title:'院落前后',intent:'门框对得上，牌匾上的字却变了。\n框选局部，或打开校字预览。'}
   };
   const floatClips=[
     [11,26,'风眼','风暴之中','先沿他的目光看过去，再回到他脸上。\n等他离开画面，风眼才完整露出来。',
@@ -132,7 +131,7 @@ if(document.body.className==='notes'){
     return -1;
   }
   function update(localTime){
-    if(!marks||id==='yard')return;
+    if(!marks)return;
     const t=Math.max(start,Math.min(end,localTime));
     range.value=t;
     range.style.setProperty('--pct',((t-start)/(end-start))*100+'%');
@@ -162,7 +161,7 @@ if(document.body.className==='notes'){
     video.preload='metadata';
     // Only full-length clips have a lower-bitrate copy with the same timeline.
     video.onerror=path.startsWith('films/')?()=>{
-      if(!video.error||id==='yard')return;
+      if(!video.error)return;
       const at=video.currentTime||Number(range.value);
       const rate=video.playbackRate,resume=playRequested||!video.paused;
       video.onerror=null;
@@ -241,7 +240,7 @@ if(document.body.className==='notes'){
     update(video.currentTime);
   };
   video.ontimeupdate=()=>{
-    if(!marks||!video.hasAttribute('src')||id==='yard')return;
+    if(!marks||!video.hasAttribute('src'))return;
     if(video.currentTime>end+.02)seek(end);
     else update(video.currentTime);
   };
@@ -268,6 +267,7 @@ if(document.body.className==='notes'){
     resetPlay();
     if(modal.open)closePlayer();
     const hash=location.hash.slice(1);
+    if(hash==='yard'){location.replace('art.html#yard');return}
     const [a,b,caption,title,intent,points]=floatClips[floatId];
     chapters.v26={label:'天上那座城　/　四段节选　·　全片 01:18',title,intent,span:[0,b-a],
       marks:points.map((point,j)=>[...point,'frames/p'+floatId+j+'.jpg'])};
@@ -286,7 +286,7 @@ if(document.body.className==='notes'){
     $('chaptersFloat').hidden=id!=='v26';
     for(const track of document.querySelectorAll('#study .track'))track.hidden=track.dataset.film!==id;
     [...$('chaptersFloat').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===floatId));
-    const scene=chapters[id], yard=id==='yard', war=id==='front'||id==='reverse';
+    const scene=chapters[id], war=id==='front'||id==='reverse';
     marks=scene.marks;
     for(const link of document.querySelectorAll('.chapters a,#takes a,#portraits a')){
       const tab=link.closest('.chapters') ? (war?'front':portrait?'v17':id) : id;
@@ -296,42 +296,7 @@ if(document.body.className==='notes'){
     $('kicker').textContent=scene.label;
     $('title').textContent=scene.title;
     $('intent').textContent=scene.intent;
-    $('court').hidden=!yard;
-    $('study').hidden=$('watch').hidden=yard;
     $('takes').hidden=!war;
-    if(yard){
-      if(!document.getElementById('yard-data')){
-        const script=document.createElement('script');
-        script.id='yard-data';
-        script.src='yard.js';
-        const modes=$('court').querySelectorAll('[data-mode]');
-        const tools=$('court').querySelectorAll('[data-area],#y-slide');
-        const status=$('yardStatus');
-        status.hidden=false;
-        status.textContent='正在载入比对数据…';
-        tools.forEach(el=>el.disabled=true);
-        // Remember the selected view while the comparison data is in flight.
-        let requested;
-        for(const button of modes)button.onclick=()=>{
-          requested=button;
-          for(const option of modes)option.setAttribute('aria-pressed',String(option===button));
-          $('y-proof').hidden=button.dataset.mode!=='proof';
-        };
-        script.onload=()=>{
-          status.hidden=true;
-          tools.forEach(el=>el.disabled=false);
-          if(requested&&!$('court').hidden)requested.click();
-        };
-        script.onerror=()=>{
-          script.remove();
-          status.textContent='比对数据未能载入，点击重试';
-          status.disabled=false;
-          status.onclick=()=>{status.disabled=true;display()};
-        };
-        document.head.append(script);
-      }
-      return;
-    }
     selected=films.find(f=>f.id===id)??{name:'别回头',kind:'正面迎拍',file:'films/reverse.mp4'};
     [start,end]=scene.span;
     range.min=start;
@@ -367,7 +332,7 @@ if(document.body.className==='notes'){
     active=-1;
     canvas.classList.add('opening');
     const poster=id==='v26'&&floatId!==3 ? 'frames/key'+floatId+'.jpg' :
-      id==='v25' ? 'frames/v251.jpg' : 'films/'+id+'.jpg?v=6';
+      id==='v25' ? 'frames/v251.jpg' : id==='tide' ? 'films/tide-mecha.jpg' : 'films/'+id+'.jpg?v=6';
     video.poster=poster;
     const preview=previews[id]?.[0];
     canvas.style.backgroundImage='url("'+poster+'")'+(preview?',url("'+preview+'")':'');

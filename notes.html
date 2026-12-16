@@ -10,15 +10,15 @@
 <meta property="og:title" content="镜头手记">
 <meta property="og:description" content="从一拳的落点到一个眼神，用片中画面拆解镜头调度、剪辑与声音。">
 <meta property="og:url" content="https://billccang.github.io/portfolio/notes.html">
-<meta property="og:image" content="https://billccang.github.io/portfolio/films/tide.jpg">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="《防波堤》雨夜，机甲出拳挡住逼近码头的巨兽。">
+<meta property="og:image" content="https://billccang.github.io/portfolio/films/tide-mecha.jpg">
+<meta property="og:image:width" content="2048">
+<meta property="og:image:height" content="1152">
+<meta property="og:image:alt" content="《防波堤》战损机甲，灰色装甲间亮着橙色面甲。">
 <title>镜头手记</title>
 <link rel="icon" href="films/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="layout.css?v=6">
-<script defer src="portfolio.js?v=6"></script>
-<script defer src="cinema.js?v=7"></script>
+<script defer src="portfolio.js?v=8"></script>
+<script defer src="cinema.js?v=8"></script>
 <link rel="stylesheet" href="portfolio.css?v=6">
 <link rel="stylesheet" href="edition.css?v=6">
 
@@ -30,7 +30,7 @@
 <nav aria-label="主要导航"><a href="index.html">作品放映</a><a class="international" href="index.html#crown">海外短剧</a><a aria-current="page" href="notes.html">镜头手记</a><a href="studio.html">制片流程</a><a href="motion/index.html">动作设计</a></nav>
 </header>
 <div class="chapters" aria-label="手记目录">
-<a href="#tide">声画剪辑</a><a href="#front">镜头调度</a><a href="#v26">视线剪辑</a><a href="#round">动作节奏</a><a href="#v17">人物反应</a><a href="#yard">场景比对</a>
+<a href="#tide">声画剪辑</a><a href="#front">镜头调度</a><a href="#v26">视线剪辑</a><a href="#round">动作节奏</a><a href="#v17">人物反应</a><a href="art.html#yard">场景比对</a>
 </div>
 <div id="portraits" aria-label="人物反应片目" hidden><a href="#v17">等火车过去</a><a href="#v25">那把钥匙</a><a href="#crown" lang="en">I Serve the Queen</a><a href="#seat" lang="en">Save Me a Seat</a></div>
 <main>
@@ -61,60 +61,6 @@
 <div id="stops" aria-label="四个画面"></div>
 <p id="annotation" aria-live="polite"></p><span class="track" data-film="tide" hidden>《潮线》 · 本片原创配乐</span><span class="track" data-film="round" hidden><a href="https://www.scottbuckley.com.au/library/pursuit/" target="_blank" rel="noopener">Pursuit · Scott Buckley</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 节选混音</span>
 </section>
-<section id="court" hidden aria-label="院落连续性检查">
-  <div class="y-row y-tools">
-    <div class="y-modes" role="group" aria-label="检查方式">
-      <button data-mode="heat" aria-pressed="true">差异热区</button>
-      <button data-mode="mix" aria-pressed="false">叠影</button>
-      <button data-mode="wipe" aria-pressed="false">划像对比</button>
-      <button data-mode="proof" aria-pressed="false">校字预览</button>
-    </div>
-    <span id="y-hint">拖动框选局部</span>
-  </div>
-  <button id="yardStatus" hidden disabled aria-live="polite"></button>
-  <div id="y-proof" hidden>
-    <div class="inscriptions">
-      <figure><div class="door"></div><figcaption>事后原图</figcaption></figure>
-      <figure><div class="door">
-        <svg viewBox="1120 370 465 400" role="img" aria-label="匾额厚德堂，左联家傳詩書遠，右联門承禮義長">
-          <rect x="1258" y="427" width="162" height="40"/>
-          <rect x="1171" y="503" width="31" height="156"/>
-          <rect x="1480" y="503" width="32" height="156"/>
-          <text x="1290 1340 1390" y="461" font-size="36">堂德厚</text>
-          <text x="1187 1187 1187 1187 1187" y="530 561 592 623 654">家傳詩書遠</text>
-          <text x="1496 1496 1496 1496 1496" y="530 561 592 623 654">門承禮義長</text>
-        </svg>
-      </div><figcaption>叠加校字层</figcaption></figure>
-    </div>
-    <p>横匾从右往左读作「厚德堂」。对联按事前画面校作「家傳詩書遠，門承禮義長」。</p>
-    <p>校字层只用于预览。前三种比对都读取未修的原图。</p>
-  </div>
-  <div class="y-stage">
-    <img src="frames/s42.jpg" alt="事后，椅子翻倒，石板开裂" loading="lazy">
-    <img src="frames/s40.jpg" alt="事前，两侧木椅摆放整齐" loading="lazy" id="y-before">
-    <canvas width="952" height="408" aria-hidden="true"></canvas>
-    <div id="y-line" hidden></div>
-    <div id="y-box" hidden></div>
-  </div>
-  <label class="y-row y-adjust"><span>边缘差阈值</span><input type="range" id="y-slide" min="1" max="100" value="20"><output for="y-slide"></output></label>
-  <div class="y-row y-parts" role="group" aria-label="检查位置">
-    <button data-area="0" aria-pressed="true">全景</button>
-    <button data-area="1" aria-pressed="false">门框</button>
-    <button data-area="2" aria-pressed="false">正门</button>
-    <button data-area="3" aria-pressed="false">左廊木椅</button>
-    <button data-area="4" aria-pressed="false">右侧石板</button>
-  </div>
-  <div class="y-summary">
-    <div class="y-pair"><figure><canvas width="420" height="180"></canvas><figcaption>事前</figcaption></figure><figure><canvas width="420" height="180"></canvas><figcaption>事后</figcaption></figure></div>
-    <div class="y-data" aria-live="polite">
-      <div><span id="y-label">全景</span>变化占比 <b id="y-value">—</b></div>
-      <div id="y-ref"></div>
-      <div id="y-count"></div>
-    </div>
-  </div>
-  <p class="y-key">橙色标出边缘变化超过阈值的采样点。按 952 × 408 同位置比对，变化占比不代表穿帮概率。</p>
-</section>
-
 </main>
 <dialog id="viewer" aria-label="全片播放器">
 <div class="bar"><span id="now"></span><span class="track" data-film="tide" hidden>《潮线》 · 本片原创配乐</span><span class="track" data-film="round" hidden><a href="https://www.scottbuckley.com.au/library/pursuit/" target="_blank" rel="noopener">Pursuit · Scott Buckley</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 节选混音</span><select class="cc" aria-label="字幕语言" hidden><option value="zh">中文字幕</option><option value="en">English</option><option value="off">关闭字幕</option></select><button id="widePlay" type="button" hidden>横屏</button><select id="quality" aria-label="播放画质"><option value="films">高清</option><option value="lite">流畅</option><option value="mobile">省流</option></select><button aria-label="关闭播放器" id="close"><svg viewBox="0 0 28 28"><path d="M4 4l20 20M4 24L24 4"/></svg></button></div>
