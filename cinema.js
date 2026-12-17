@@ -6,7 +6,7 @@ const films = [
   ['round','三回合','动作预告','00:27','场面'],
   ['v26','天上那座城','科幻短剧','01:18','叙事'],
   ['front','别回头','一镜到底','00:28','场面'],
-  ['v25','那把钥匙','竖屏短剧','01:10','叙事'],
+  ['su','苏小姐高调离婚，前夫哭惨了','竖屏短剧','04:53','叙事'],
   ['v17','等火车过去','青春短片','00:30','叙事']
 ].map(([id,name,kind,time,type])=>({id,name,kind,time,type,file:'films/'+id+'.mp4'}));
 const $=id=>document.getElementById(id);
@@ -14,7 +14,7 @@ let selected=films[0];
 const modal=$('viewer');
 $('watch').onclick=()=>{
   $('sample')?.pause();
-  $('now').textContent=selected.name+'　 /　 '+selected.kind;
+  $('now').textContent=selected.id==='su'?selected.name:selected.name+'　 /　 '+selected.kind;
   playFullFilm(selected.file);
 };
 function closePlayer(){modal.close()}
@@ -83,13 +83,13 @@ if(document.body.className==='notes'){
         [24,'远景',26.7,'回到开场的距离，栏杆升起来。两个人都站着没走。']
       ]
     },
-    v25:{
-      label:'那把钥匙　/　竖屏短剧',title:'一串钥匙',intent:'结尾十四秒，先让父亲留在两人身后。\n等她抬眼，再看他摊开的手。',
-      span:[0,14],marks:[
-        [0,'相拥',1,'母女在台阶前相拥。判决书还握在手里，只露出一角。'],
-        [4,'身后',5.3,'两个人还抱在一起。父亲站在身后抬手擦眼睛，视线从前景移向了他。'],
-        [8,'抬眼',9.1,'钥匙从画面右边伸进来。先看她低头，留一点时间，等她抬眼看向父亲。'],
-        [12,'掌心',13,'父亲摊开手。最后一镜只留钥匙和手心，到这里切出。']
+    su:{
+      label:'苏小姐高调离婚，前夫哭惨了　/　第 1 集',title:'车窗内外',intent:'他说“我们先走”。她愣了一下，把“我们”换成了“你们”。',
+      span:[0,485/30],marks:[
+        [0,'看表',0,'他低头看表。她还站在车窗外，手里拿着手机，等他回话。'],
+        [2.2,'反问',2.6,'他已经转头看向前方。她往前探了探，又问了一遍。两个人的视线没碰上。'],
+        [6.8,'升窗',7.9,'她抬手去挡。玻璃升到眼前，下半张脸先暗了，指尖还亮着。'],
+        [12.9,'追车',14.4,'切到车后，才看见她追出去几步。再从她肩头看过去，车已经拐弯了。']
       ]
     },
   };
@@ -193,7 +193,8 @@ if(document.body.className==='notes'){
   let stopAt=null;
   const walk=n=>{
     stopAt=null;
-    seek(Math.min(end-1/24,Math.max(start,(Math.round(video.currentTime*24)+n)/24)));
+    const fps=id==='su'?30:24;
+    seek(Math.min(end-1/fps,Math.max(start,(Math.round(video.currentTime*fps)+n)/fps)));
   };
   $('stepBack').onclick=()=>walk(-1);
   $('stepAhead').onclick=()=>walk(1);
@@ -266,19 +267,19 @@ if(document.body.className==='notes'){
     video.pause();
     resetPlay();
     if(modal.open)closePlayer();
-    const hash=location.hash.slice(1);
+    const hash=location.hash==='#v25'?'su':location.hash.slice(1);
     if(hash==='yard'){location.replace('art.html#yard');return}
     const [a,b,caption,title,intent,points]=floatClips[floatId];
     chapters.v26={label:'天上那座城　/　四段节选　·　全片 01:18',title,intent,span:[0,b-a],
       marks:points.map((point,j)=>[...point,'frames/p'+floatId+j+'.jpg'])};
     id=Object.prototype.hasOwnProperty.call(chapters,hash)?hash:'tide';
-    offset=id==='v26'?a:id==='v25'?56:0;
+    offset=id==='v26'?a:id==='su'?3604/30:0;
     stopAt=null;
     $('impact').hidden=id!=='tide';
     video.playbackRate=1;
     $('half').setAttribute('aria-pressed','false');
     const overseas=id==='crown'||id==='seat';
-    const portrait=id==='v17'||id==='v25'||overseas;
+    const portrait=id==='v17'||id==='su'||overseas;
     $('subtitleMenu').hidden=!overseas;
     attachDialogue(video,id,$('subtitleMenu').querySelector('select'));
     $('portraits').hidden=!portrait;
@@ -294,6 +295,7 @@ if(document.body.className==='notes'){
       else link.removeAttribute('aria-current');
     }
     $('kicker').textContent=scene.label;
+    $('watchLabel').textContent=id==='su'?'连播两集':'播放全片';
     $('title').textContent=scene.title;
     $('intent').textContent=scene.intent;
     $('takes').hidden=!war;
@@ -306,7 +308,8 @@ if(document.body.className==='notes'){
     if(segment>=0)$('cuts').children[segment].className='';
     segment=-1;
     $('study').classList.toggle('wide',war||id==='v17');
-    $('study').classList.toggle('vertical',id==='v25'||overseas);
+    $('study').classList.toggle('vertical',id==='su'||overseas);
+    $('study').classList.toggle('series',id==='su');
     $('stops').replaceChildren();
     for(const [i,[,name,t]] of marks.entries()){
       const button=document.createElement('button');
@@ -332,11 +335,11 @@ if(document.body.className==='notes'){
     active=-1;
     canvas.classList.add('opening');
     const poster=id==='v26'&&floatId!==3 ? 'frames/key'+floatId+'.jpg' :
-      id==='v25' ? 'frames/v251.jpg' : id==='tide' ? 'films/tide-mecha.jpg' : 'films/'+id+'.jpg?v=6';
+      id==='su' ? 'frames/su1.jpg' : id==='tide' ? 'films/tide-mecha.jpg' : 'films/'+id+'.jpg?v=6';
     video.poster=poster;
     const preview=previews[id]?.[0];
     canvas.style.backgroundImage='url("'+poster+'")'+(preview?',url("'+preview+'")':'');
-    loadClip(id==='v26'?'frames/cut'+floatId+'.mp4':id==='v25'?'frames/key-end.mp4':selected.file);
+    loadClip(id==='v26'?'frames/cut'+floatId+'.mp4':id==='su'?'frames/su-window.mp4':selected.file);
     update(start);
   }
   window.addEventListener('hashchange',display);

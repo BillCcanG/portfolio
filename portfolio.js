@@ -221,13 +221,13 @@ const playFullFilm = (() => {
   };
   document.getElementById('close').onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) release(); };
-  return path => {
+  return (path, start = 0) => {
     if (typeof dialog.showModal !== 'function') {
-      location.assign(path);
+      location.assign(start ? path+'#t='+start : path);
       return;
     }
     file = path.split('/').pop();
-    enter.hidden = ['v25.mp4','seat.mp4','crown.mp4'].includes(file);
+    enter.hidden = ['su.mp4','seat.mp4','crown.mp4'].includes(file);
     const film = path.replace('/tide-long.mp4','/tide.mp4');
     for (const track of dialog.querySelectorAll('.track')) {
       track.hidden = film !== 'films/' + track.dataset.film + '.mp4';
@@ -235,6 +235,6 @@ const playFullFilm = (() => {
     video.poster = film === 'films/tide.mp4' ? 'films/tide-mecha.jpg' : film.replace('.mp4','.jpg?v=6');
     attachDialogue(video,file.split('.')[0],cc);
     dialog.showModal();
-    load(0,true);
+    load(start,true);
   };
 })();

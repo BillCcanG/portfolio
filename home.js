@@ -11,7 +11,7 @@ const lines = {
   seat:'“I smiled at you.”',
   front:'他把照片塞回衣襟，跟上了前面的人。',
   round:'擂台上挥出去的一拳，落在了后厨。',
-  v25:'父亲一直站在她们身后，手里攥着钥匙。',
+  su:'一家人赶飞机，车里没给她留座。',
   v17:'栏杆早就抬起来了，两个人还站在原地。'
 };
 $('prev').onclick = () => advance(-1);
@@ -31,11 +31,17 @@ function select(button, writeHash = true) {
   current = button;
   current.setAttribute('aria-pressed', 'true');
   const {id, kind, time, label, href} = button.dataset;
-  $('name').textContent = button.getAttribute('aria-label');
+  const name = $('name'), title = button.getAttribute('aria-label');
+  name.classList.toggle('series', id === 'su');
+  if (id === 'su') {
+    const [first, last] = title.split('，');
+    name.replaceChildren(first+'，',document.createElement('br'),last);
+  } else name.textContent = title;
   $('poster').setAttribute('aria-label', '播放' + button.getAttribute('aria-label'));
   $('genre').textContent = kind;
   $('concept').hidden = $('score').hidden = $('longcut').hidden = id !== 'tide';
-  $('playtext').textContent = id === 'tide' ? '播放动作版' : '播放影片';
+  $('episode2').hidden = id !== 'su';
+  $('playtext').textContent = id === 'tide' ? '播放动作版' : id === 'su' ? '连播两集' : '播放影片';
   $('logline').textContent = lines[id];
   const overseas=id==='crown'||id==='seat';
   $('name').lang=overseas?'en':'zh-CN';
@@ -63,7 +69,7 @@ async function showArtwork(button) {
   if (id === 'tide') return showMecha();
   const thumb = button.querySelector('img');
   const main = 'films/'+id+'.jpg?v=6';
-  const sides = {crown:['crown1','crown4'],seat:['seat3','seat4'],v25:['key-1','key-3']}[id];
+  const sides = {crown:['crown1','crown4'],seat:['seat3','seat4'],su:['su-car','su-road']}[id];
   const paths = sides ? ['frames/'+sides[0]+'.jpg',main,'frames/'+sides[1]+'.jpg'] : [main];
   const preview = new Image();
   preview.alt = '';
@@ -104,7 +110,7 @@ function advance(step) {
 function route() {
   if (viewer.open) viewer.close();
   const id = location.hash.slice(1) || new URLSearchParams(location.search).get('v');
-  const entry = {game:'v26', film:'front', drama:'v25', action:'round', story:'v17'};
+  const entry = {game:'v26', film:'front', drama:'su', v25:'su', action:'round', story:'v17'};
   select(films.find(f => f.dataset.id === (entry[id] || id)) || films[0], false);
 }
 const mecha = scene.querySelector('picture');
@@ -142,7 +148,10 @@ $('poster').addEventListener('touchend', event => {
   }
 }, {passive:false});
 
-$('poster').onclick = $('watch').onclick = () => {
-  $('now').textContent = current.getAttribute('aria-label') + '　 /　 ' + current.dataset.kind;
-  playFullFilm('films/' + current.dataset.id + '.mp4');
-};
+function screenFilm(start = 0) {
+  const {id, kind} = current.dataset;
+  $('now').textContent = current.getAttribute('aria-label') + (id === 'su' ? '' : '　 /　 ' + kind);
+  playFullFilm('films/' + id + '.mp4', start);
+}
+$('poster').onclick = $('watch').onclick = () => screenFilm();
+$('episode2').onclick = () => screenFilm(136.3);

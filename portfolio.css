@@ -4,7 +4,7 @@
 @media(prefers-reduced-motion:reduce){.screen .scene .still{animation:none}}
 .vertical #stops button,.vertical .transport,.vertical .transport input,.vertical #canvas{min-width:0}
 .vertical #stops img{min-width:0;max-width:100%}
-.reel [data-id=v25] img{object-position:50% 35%}
+.reel [data-id=su] img{object-position:50% 35%}
 #court #y-proof:not([hidden]) ~ *{display:none}
 #court .inscriptions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #court .inscriptions .door{aspect-ratio:465/400;background:url('frames/s42.jpg') 50.38237% 49.20213% / 578.0645% auto no-repeat}
@@ -173,3 +173,5 @@
 #viewer #videoHelp button:not([hidden]):first-child,#viewer #videoHelp [hidden]+button:not([hidden]){
   color:#131619;background:#fff;font-weight:600
 }
+
+@media(min-width:621px){.notes #study.series #stops img{object-position:50% 19%}}
